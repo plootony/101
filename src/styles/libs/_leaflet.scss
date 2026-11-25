@@ -1,0 +1,22 @@
+// Правки для DOM, который создаёт Leaflet (не попадает под scoped-стили компонентов).
+// Контейнер карты — наш элемент (.osm-map__canvas, .location-map--osm), элементы управления внутри — Leaflet.
+// Этот файл подключается раньше leaflet.css, поэтому специфичность выше, чем у правил Leaflet
+// (.leaflet-container .leaflet-control-attribution — 0,2,0), а не за счёт порядка.
+
+// Атрибуция OpenStreetMap в стиле макета. Фон и отступ снаружи остаются от Leaflet.
+.osm-map__canvas.leaflet-container .leaflet-control-attribution,
+.location-map--osm.leaflet-container .leaflet-control-attribution,
+.location-map__canvas.leaflet-container .leaflet-control-attribution {
+  padding: 3px 7px;
+  border-radius: 7px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+
+  a { color: var(--blue-40); }
+}
+
+// Мини-карта (MapView с wide=false).
+.osm-map--compact .osm-map__canvas.leaflet-container .leaflet-control-attribution {
+  padding: 1px 4px;
+  font-size: 8px;
+}

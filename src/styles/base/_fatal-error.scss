@@ -1,0 +1,43 @@
+@use '../abstracts' as *;
+
+// Экран фатальной ошибки запуска (services/errors.ts, showFatalError): создаётся из JS до монтирования Vue,
+// поэтому стили глобальные.
+.fatal-error {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--stage);
+  color: var(--ink);
+  text-align: center;
+
+  &__title {
+    font-size: 24px;
+    font-weight: 800;
+  }
+
+  &__text {
+    max-width: 520px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  &__button {
+    min-height: 48px;
+    margin-top: 8px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--orange-action);
+    color: var(--white);
+    font-size: 17px;
+    font-weight: 700;
+
+    @include pressed { background: var(--orange-action-hover); }
+
+    &:focus-visible { @include focus-ring(3px, 3px); }
+  }
+}

@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.local
+
+# Yarn 4: в репозиторий идёт только сам Yarn (.yarn/releases), кэш и служебные файлы — нет.
+.yarn/*
+!.yarn/releases
+.pnp.*

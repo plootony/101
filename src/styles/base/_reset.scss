@@ -1,0 +1,46 @@
+@use '../abstracts' as *;
+
+// Сброс и базовое поведение документа.
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: var(--font-base);
+}
+
+input, textarea { user-select: text; }
+
+// Долгое нажатие на картинку или ссылку не должно начинать перетаскивание (в WebView на планшете — может).
+img, a { -webkit-user-drag: none; }
+input, button { font-family: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+
+// Атрибут hidden всегда побеждает display у компонента.
+[hidden] { display: none !important; }
+
+// Фокус клавиатуры.
+button:focus-visible,
+[tabindex='-1']:focus-visible {
+  @include focus-ring(4px, 4px);
+}
+input:focus-visible,
+tr[tabindex='0']:focus-visible,
+[role='option']:focus-visible,
+[role='tab']:focus-visible {
+  @include focus-ring(3px, -3px);
+}

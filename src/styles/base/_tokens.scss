@@ -1,0 +1,188 @@
+// Дизайн-токены: CSS-переменные (доступны во время работы, переопределяемы).
+// Единственное место, где цвета записаны значениями: в компонентах — только var(--…),
+// это проверяет stylelint (yarn lint:styles). Правила — docs/STYLE-GUIDE.md, раздел «Цвета».
+//
+// Два слоя:
+//   1. Смысловые токены (--ink, --muted, --line, --orange-action…). Префиксы групп повторяют
+//      разделы приложения, общие — без префикса. Новый код берёт цвет отсюда, если роль совпадает.
+//   2. Палитра (--slate-47, --orange-68…) — остальные цвета макета, сведённые из 460 значений.
+:root {
+  --ink-rgb: 19 29 45;
+  --ink: rgb(var(--ink-rgb));
+  --muted: #505d70;
+  --white-rgb: 255 255 255;
+  --white: rgb(var(--white-rgb));
+  --stage-rgb: 244 245 247;
+  --stage: rgb(var(--stage-rgb));
+  --cold: #e8eefb;
+  --mist: #f0f3fc;
+  --ember: #e45c23;
+  --rust: #92351f;
+  --peach-rgb: 255 189 145;
+  --peach: rgb(var(--peach-rgb));
+  --orange-rgb: 255 106 19;
+  --orange: rgb(var(--orange-rgb));
+  --orange-hover-rgb: 231 90 8;
+  --orange-hover: rgb(var(--orange-hover-rgb));
+  // Фон кнопок с белым текстом: фирменный оранжевый, затемнённый до контраста 4,6:1 (WCAG AA).
+  --orange-action: #cb4b00;
+  --orange-action-hover: #b54300;
+  --brand: #e94d12;
+  --blue: #1756b8;
+  --blue-hover: #104491;
+  --red-rgb: 217 54 85;
+  --red: rgb(var(--red-rgb));
+  --line: #c7d3e4;
+  --small-radius: 8px;
+  --pill: 999px;
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --s5: 48px;
+  --gutter: 82px;
+  --logo-top: 86px;
+  --copy-top: 298px;
+  --duration: 300ms;
+  --registry-muted: #6d7582; // контраст 4,6:1 на белом (было #7b8390)
+  --registry-peach: #ffe9dc;
+  --registry-divider: #edf0f5;
+  --registry-shadow: 0 5px 16px rgba(39, 55, 85, .09);
+  --registry-radius: 20px;
+
+  --map-panel-radius: 23px;
+  --map-card-radius: 17px;
+  --map-good: #12b84b;
+  --map-bad-rgb: 255 123 23;
+  --map-bad: rgb(var(--map-bad-rgb));
+  --map-water: #1682ed;
+  --map-panel-shadow: 0 14px 36px rgba(37, 54, 88, .21);
+
+  --objects-green: #068027; // контраст 4,6:1 на --objects-green-bg (было #08a632)
+  --objects-green-bg: #e3f9e9;
+  --objects-border: #e1e7f1;
+
+  --mission-surface: rgb(var(--white-rgb) / .82);
+  --mission-subtle: #5c6c86; // вторичный текст: ≥ 4,5:1 на белом, --mist и --cold (было #72839c, 3,9:1)
+  --mission-shadow: 0 6px 18px rgba(48, 68, 106, .09);
+  --mission-static-map: none;
+
+  // Палитра. Имя — тон и светлота L* (0 — чёрный, 100 — белый): --slate-47 темнее --slate-62.
+  // Пара --x-rgb (каналы через пробел) нужна для полупрозрачных вариантов: rgb(var(--x-rgb) / .5).
+  --amber-84-rgb: 255 200 128;
+  --amber-91: #ffe2a1;
+  --blue-12-rgb: 16 30 62;
+  --blue-32-rgb: 47 77 115;
+  --blue-32: rgb(var(--blue-32-rgb));
+  --blue-33: #214c84;
+  --blue-40: #27648e;
+  --blue-43-rgb: 72 103 145;
+  --blue-43: rgb(var(--blue-43-rgb));
+  --blue-44: #49649b;
+  --blue-45: #1664d9;
+  --blue-52: #187be0;
+  --blue-53: #187ee6;
+  --green-40: #176c4b;
+  --green-44-rgb: 45 112 91;
+  --green-44: rgb(var(--green-44-rgb));
+  --green-46: #4a755d;
+  --green-48: #188153;
+  --green-50: #57806c;
+  --green-57: #269c68;
+  --green-59: #15a545;
+  --green-61: #1baa4a;
+  --green-64: #7aa48c;
+  --green-86: #b9dfca;
+  --green-91: #e4ebdd;
+  --green-93-rgb: 212 241 223;
+  --green-93: rgb(var(--green-93-rgb));
+  --green-94: #e9f0ed;
+  --green-96-rgb: 232 247 239;
+  --green-96: rgb(var(--green-96-rgb));
+  --green-97: #f0faf6;
+  --orange-45: #b5491e;
+  --orange-46: #bc452d;
+  --orange-52: #d64d20;
+  --orange-59: #f45b0c;
+  --orange-63: #ee761d;
+  --orange-64: #fb7049;
+  --orange-68: #f48b16;
+  --orange-69-rgb: 255 139 35;
+  --orange-69: rgb(var(--orange-69-rgb));
+  --orange-72: #ff981f;
+  --orange-73: #f2a03b;
+  --orange-74-rgb: 255 156 102;
+  --orange-77-rgb: 255 175 50;
+  --orange-77: rgb(var(--orange-77-rgb));
+  --orange-92: #ffe4d3;
+  --orange-96: #fff0e7;
+  --orange-97: #fff5ec;
+  --orange-99: #fffaf6;
+  --red-32-rgb: 138 42 31;
+  --red-32: rgb(var(--red-32-rgb));
+  --red-37: #ac142d;
+  --red-38-rgb: 173 24 30;
+  --red-39: #b61a3a;
+  --red-40-rgb: 179 38 30;
+  --red-40: rgb(var(--red-40-rgb));
+  --red-41: #b4232f;
+  --red-45: #d61222;
+  --red-46: #cb2d22;
+  --red-47: #d42c40;
+  --red-49: #d53b24;
+  --red-51: #e52f43;
+  --red-53: #ee304e;
+  --red-54-rgb: 233 71 58;
+  --red-54: rgb(var(--red-54-rgb));
+  --red-57: #fd3a56;
+  --red-89: #ffd5ce;
+  --red-94: #ffe9ea;
+  --red-96: #fff0ef;
+  --slate-9: #111a2b;
+  --slate-17-rgb: 28 43 66;
+  --slate-17: rgb(var(--slate-17-rgb));
+  --slate-20-rgb: 32 49 73;
+  --slate-20: rgb(var(--slate-20-rgb));
+  --slate-22: #2f3641;
+  --slate-23: #303845;
+  --slate-24-rgb: 34 59 72;
+  --slate-25-rgb: 44 59 83;
+  --slate-25: rgb(var(--slate-25-rgb));
+  --slate-31-rgb: 53 75 102;
+  --slate-31: rgb(var(--slate-31-rgb));
+  --slate-34-rgb: 64 81 107;
+  --slate-34: rgb(var(--slate-34-rgb));
+  --slate-42: #62666f;
+  --slate-43-rgb: 82 104 121;
+  --slate-43: rgb(var(--slate-43-rgb));
+  --slate-44: #606a76;
+  --slate-45: #5c6c86;
+  --slate-47: #61718a;
+  --slate-52-rgb: 110 126 150;
+  --slate-52: rgb(var(--slate-52-rgb));
+  --slate-62: #8a96a8;
+  --slate-69: #a4aab4;
+  --slate-71: #a2afc0;
+  --slate-77: #b9bec8;
+  --slate-78: #b9c0c9;
+  --slate-90: #d8e3f1;
+  --slate-93: #edece9;
+  --slate-94: #e1eeff;
+  --slate-95: #eaf1f3;
+  --slate-98-rgb: 251 250 255;
+  --slate-98: rgb(var(--slate-98-rgb));
+  --violet-14-rgb: 37 26 77;
+  --violet-14: rgb(var(--violet-14-rgb));
+  --violet-30: #4b2fa6;
+  --violet-43: #6a5aa8;
+  --violet-44: #a91dcb;
+  --violet-48: #7d5bd6;
+  --violet-92: #f6e3fb;
+  --violet-95-rgb: 243 239 255;
+
+  // Фокус клавиатурной навигации.
+  --color-focus: var(--blue);
+
+  // Шрифт.
+  --font-base: Inter, system-ui, sans-serif;
+}

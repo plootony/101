@@ -1,0 +1,4 @@
+@use '../abstracts' as *;
+
+// Утилиты: префикс u-, одно назначение, без модификаторов.
+.u-visually-hidden { @include visually-hidden; }

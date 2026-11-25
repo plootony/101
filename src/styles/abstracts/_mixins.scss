@@ -1,0 +1,116 @@
+// Кольцо фокуса для клавиатурной навигации.
+@mixin focus-ring($width: 3px, $offset: 2px, $color: var(--color-focus)) {
+  outline: $width solid $color;
+  outline-offset: $offset;
+}
+
+// Визуально скрыть, оставив доступным для скринридеров.
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Отклик на касание. Приложение работает только на сенсорном планшете: ховеров нет, а системная
+// подсветка касания отключена в reset, поэтому нажатие показываем сами. Состояние включается мгновенно,
+// а гаснет плавно — по transition самого блока.
+@mixin pressed {
+  &:active {
+    transition-duration: 0s;
+    @content;
+  }
+}
+
+// Область касания не меньше $size (STYLE-GUIDE, «Доступность»: «в перчатках») при прежнем видимом размере:
+// невидимый ::before по центру элемента. ::before у элемента должен быть свободен.
+// $position: null — не менять позиционирование, если элемент уже absolute/fixed.
+@mixin touch-target($size: 44px, $position: relative) {
+  position: $position;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, #{$size});
+    height: max(100%, #{$size});
+    transform: translate(-50%, -50%);
+  }
+}
+
+// Тонкая полоса прокрутки.
+@mixin scrollbar-thin($thumb: var(--slate-69), $track: transparent) {
+  scrollbar-width: thin;
+  scrollbar-color: $thumb $track;
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) { @content; }
+}
+
+// Кнопка «Развернуть на весь экран» (карты, «Последние события», «Реагирование», журнал пункта связи): одна на всё
+// приложение — 48 px. Оранжевая — только у карты водоисточников на карточке выезда,
+// у остальных светлая (добавить expand-button-light). Положение задаёт компонент.
+@mixin expand-button {
+  display: grid;
+  flex: 0 0 48px;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid rgb(var(--white-rgb) / .48);
+  border-radius: 14px;
+  background: linear-gradient(130deg, var(--orange-77) 0%, var(--orange-69) 45%, var(--orange-59) 100%);
+  box-shadow: 0 5px 13px rgb(var(--orange-hover-rgb) / .31), inset 0 1px 0 rgb(var(--white-rgb) / .3);
+  color: var(--white);
+  cursor: pointer;
+  transition: background .18s, box-shadow .18s, transform .18s;
+
+  @include pressed {
+    background: linear-gradient(130deg, var(--orange-72), var(--orange));
+    transform: scale(.96);
+  }
+
+  &:focus-visible { @include focus-ring(3px, 3px, var(--blue-33)); }
+}
+
+// Светлый вариант того же размера: белый фон, серая иконка. У всех кнопок, кроме карты водоисточников.
+@mixin expand-button-light {
+  border-color: var(--objects-border);
+  background: var(--white);
+  box-shadow: 0 3px 10px rgb(var(--blue-32-rgb) / .11);
+  color: var(--slate-47);
+
+  @include pressed {
+    background: var(--orange-97);
+    color: var(--orange-action-hover);
+  }
+}
+
+@mixin expand-button-icon {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// Место кнопки «на весь экран»: одинаковый отступ от верхнего и правого края блока.
+// Блоку нужен position: relative; содержимое шапки оставляет справа $expand-corner-space.
+$expand-corner-inset: 10px;
+$expand-corner-space: 10px + 48px + 10px;
+
+@mixin expand-button-corner {
+  position: absolute;
+  top: $expand-corner-inset;
+  right: $expand-corner-inset;
+  z-index: 5;
+}

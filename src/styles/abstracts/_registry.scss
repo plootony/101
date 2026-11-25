@@ -1,0 +1,359 @@
+// Единый вид реестров с таблицами: «Реестр боевых выездов», «Журнал перекрытых проездов»,
+// «Реестр объектов защиты». Те же миксины оформляют и таблицы внутри карточек: «Реагирование»
+// (DataTable) и вкладки карточки объекта (ObjectInfoPanels). Каждый реестр — свой БЭМ-блок, а оформление элементов берёт отсюда,
+// чтобы заголовок, фильтры, поиск и таблица выглядели одинаково. Отличия (ширины колонок,
+// цвета статусов) остаются в компонентах.
+@use 'mixins' as *;
+
+// ---- Над таблицей ----
+
+@mixin registry-title {
+  margin: 0;
+  padding: 0 2px;
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -.8px;
+  line-height: 34px;
+  white-space: nowrap;
+}
+
+// Ряд фильтров: выпадающие списки, сброс, поиск справа.
+@mixin registry-filters {
+  display: flex;
+  flex: 0 0 40px;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+  margin-top: 14px;
+}
+
+// Общая «подушка» элементов управления: та же, что у FilterDropdown.
+@mixin registry-control {
+  height: 40px;
+  border: 1px solid var(--stage);
+  border-radius: 13px;
+  background: var(--white);
+  box-shadow: var(--registry-shadow);
+}
+
+// Квадратная кнопка в ряду фильтров (сброс, доп. фильтры) с точкой «фильтры заданы».
+@mixin registry-icon-button {
+  @include registry-control;
+  display: grid;
+  flex: 0 0 42px;
+  place-items: center;
+  width: 42px;
+  padding: 0;
+  color: var(--slate-34);
+
+  @include touch-target;
+
+  @include pressed { background: var(--orange-99); }
+
+  // Точка «есть активные фильтры»: 8px + рамка 2px с каждой стороны = 12px.
+  &--active::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--white);
+    border-radius: 50%;
+    background: var(--orange);
+  }
+}
+
+@mixin registry-icon-button-icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// Поле поиска: лупа, ввод, крестик очистки (виден, когда есть текст).
+@mixin registry-search {
+  @include registry-control;
+  display: flex;
+  flex: 0 0 268px;
+  align-items: center;
+  gap: 10px;
+  width: 268px;
+  margin-left: auto;
+  padding: 0 6px 0 14px;
+
+  &:focus-within { @include focus-ring(3px, 1px); }
+}
+
+@mixin registry-search-icon {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: var(--slate-62);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+// Кольцо фокуса рисует контейнер поиска (:focus-within).
+@mixin registry-search-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  appearance: none;
+
+  // Встроенный крестик type="search" прячем: очистку делает своя кнопка.
+  &::-webkit-search-cancel-button,
+  &::-webkit-search-decoration {
+    display: none;
+    appearance: none;
+  }
+
+  // --slate-47 на белом — 4,9:1.
+  &::placeholder {
+    color: var(--slate-47);
+    opacity: 1;
+  }
+}
+
+@mixin registry-clear {
+  position: relative;
+  display: grid;
+  flex: 0 0 30px;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+
+  @include pressed {
+    background: var(--orange-96);
+    color: var(--orange-52);
+  }
+
+  // Видимая кнопка 30 px, область касания — 44 px (в перчатках не промахнуться).
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -7px;
+  }
+}
+
+@mixin registry-clear-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+// ---- Таблица ----
+
+// Подложка таблицы: белая, скруглённая, с тенью.
+@mixin registry-frame {
+  border-radius: var(--registry-radius);
+  background: var(--white);
+  box-shadow: 0 7px 18px rgb(var(--slate-25-rgb) / .09);
+}
+
+// Подложка таблицы реестра (карточка под фильтрами).
+@mixin registry-card {
+  @include registry-frame;
+  margin-top: 18px;
+}
+
+// Карточка, внутри которой таблица прокручивается сама.
+@mixin registry-scroller {
+  @include registry-card;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--slate-62) transparent;
+  scrollbar-width: thin;
+
+  // Для движков без scrollbar-color.
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 99px;
+    background: var(--slate-62);
+  }
+
+  &::-webkit-scrollbar-track { background: transparent; }
+}
+
+@mixin registry-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  color: var(--ink);
+}
+
+// Шапка таблицы. В реестре прилипает к верху области прокрутки ($sticky-top — её отступ);
+// во встроенных таблицах ($sticky: false) — нет. $center-first: первая колонка — «№», по центру.
+@mixin registry-head-cell($sticky-top: 0, $sticky: true, $center-first: true) {
+  @if $sticky {
+    position: sticky;
+    top: $sticky-top;
+    z-index: 2;
+  }
+
+  height: 44px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--objects-border);
+  background: var(--stage);
+  color: var(--slate-22);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: left;
+  vertical-align: middle;
+
+  &:first-child {
+    border-top-left-radius: var(--registry-radius);
+    @if $center-first { text-align: center; }
+  }
+
+  &:last-child { border-top-right-radius: var(--registry-radius); }
+}
+
+// Кнопка сортировки в заголовке: размер по тексту, область касания — вся ячейка (::before).
+@mixin registry-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  // Кольцо внутрь: снаружи его обрезала бы прокручиваемая область.
+  &:focus-visible { @include focus-ring(3px, -3px); }
+}
+
+@mixin registry-sort-icon {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 15px;
+  fill: none;
+  stroke: var(--slate-69);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// Строка: нажатие и выбранная запись. Фон — на ячейках, чтобы не перекрывать их границы.
+@mixin registry-row($cell) {
+  cursor: pointer;
+  outline-offset: -2px;
+
+  &:focus-visible { @include focus-ring(2px, -2px); }
+
+  @include pressed {
+    #{$cell} { background: var(--orange-99); }
+  }
+
+  &[aria-selected='true'] #{$cell} {
+    background: linear-gradient(100deg, var(--registry-peach), var(--orange-96) 54%, var(--registry-peach));
+  }
+
+  &:last-child #{$cell} { border-bottom: 0; }
+}
+
+// Строка без выбора (встроенные таблицы): только без линии под последней.
+@mixin registry-row-static($cell) {
+  &:last-child #{$cell} { border-bottom: 0; }
+}
+
+@mixin registry-cell {
+  height: 44px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--registry-divider);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+
+// Колонка «№».
+@mixin registry-cell-number {
+  font-weight: 650;
+  text-align: center;
+}
+
+// Вторичная часть значения (время после даты).
+@mixin registry-secondary {
+  color: var(--slate-47);
+  font-weight: 400;
+}
+
+// Строка «Ничего не найдено».
+@mixin registry-cell-empty {
+  height: 110px;
+  border-bottom: 0;
+  color: var(--slate-44);
+  font-size: 14px;
+  font-weight: 400;
+  text-align: center;
+  cursor: default;
+}
+
+// Совпадение с поиском.
+@mixin registry-match {
+  border-radius: 2px;
+  background: var(--amber-91);
+  color: inherit;
+}
+
+// Плашка статуса: размер общий, цвета задаёт реестр.
+@mixin registry-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 7px;
+  border-radius: var(--pill);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+@mixin registry-pill-icon {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+}

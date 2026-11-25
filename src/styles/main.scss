@@ -1,0 +1,9 @@
+// Глобальный слой стилей. Всё остальное — в <style lang="scss" scoped> компонентов (см. docs/STYLE-GUIDE.md).
+@use 'base/fonts';
+@use 'base/tokens';
+@use 'base/reset';
+@use 'base/typography';
+@use 'base/utilities';
+@use 'base/motion';
+@use 'base/fatal-error';
+@use 'libs/leaflet';
