@@ -201,8 +201,8 @@ export const useAppStore = defineStore('app', () => {
   }
 
   /**
-   * Вход выполнен (stores/session.ts): режим — от бэкенда. Запись стартового экрана заменяем первым
-   * разделом: «Назад» не возвращает на экран входа.
+   * Сессия есть (stores/session.ts): режим — от бэкенда. Запись заставки заменяем первым разделом:
+   * «Назад» на неё не возвращает.
    */
   function startSession(initialMode: IncidentMode) {
     isLoggedIn.value = true;

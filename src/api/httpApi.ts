@@ -1,6 +1,6 @@
 // Реализация контракта поверх REST-API бэкенда. Адреса и форматы — docs/API.md.
 import type { Api } from './contract';
-import { apiUrl, request, sessionToken } from './http';
+import { request } from './http';
 import type {
   CurrentUser, Incident, IncidentEvent, IncidentReaction, ObjectAttachment, ObjectContact, ObjectDetail,
   ObjectFilters, ObjectFire, ObjectPeopleCheck, Page, ProtectedObject, RoadClosure, RoadFilters,
@@ -8,20 +8,6 @@ import type {
 } from './types';
 
 export const httpApi: Api = {
-  auth: {
-    async start(returnTo) {
-      // Бэкенд перенаправляет на ЕСИА, затем обратно на returnTo?code=…
-      location.assign(apiUrl('/auth/esia/start', { returnTo }));
-      await new Promise(() => { /* страница уходит */ });
-    },
-    async complete(code) {
-      const { token } = await request<{ token: string }>('/auth/token', { method: 'POST', body: { code } });
-      sessionToken.set(token);
-    },
-    async logout() {
-      try { await request<void>('/auth/logout', { method: 'POST' }); } finally { sessionToken.set(null); }
-    },
-  },
   session: {
     me: signal => request<CurrentUser>('/me', { signal }),
     state: signal => request<SessionState>('/me/state', { signal }),

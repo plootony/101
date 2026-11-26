@@ -8,21 +8,9 @@ import type {
   RoadFilters, RoadQuery, SessionState, Trip, TripFilters, TripQuery, WaterArea, WaterObject,
 } from './types';
 
-export interface AuthApi {
-  /**
-   * Начать вход через ЕСИА. В бою — переход на страницу Госуслуг (через бэкенд), поэтому промис
-   * может не завершиться: страница уходит. Возврат — на `returnTo` с одноразовым кодом.
-   */
-  start(returnTo: string): Promise<void>;
-  /** Обменять одноразовый код из адреса возврата на сессию. */
-  complete(code: string): Promise<void>;
-  logout(): Promise<void>;
-}
-
 export interface Api {
-  auth: AuthApi;
   session: {
-    /** Текущий пользователь; ApiError 401 — сессии нет. */
+    /** Текущий пользователь; ApiError 401 — сессии нет (cookie нет или она истекла). */
     me(signal?: AbortSignal): Promise<CurrentUser>;
     state(signal?: AbortSignal): Promise<SessionState>;
   };

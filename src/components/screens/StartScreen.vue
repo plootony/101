@@ -1,80 +1,61 @@
 <script setup lang="ts">
+/**
+ * Заставка при запуске. Страницы входа нет: входит оболочка APK (cookie сайта), а здесь видно,
+ * что проверяется сессия, что нет связи (с повтором) или что сессии нет — тогда оболочка уже
+ * показывает свой вход (stores/session.ts).
+ */
 import { computed } from 'vue';
 import { useSessionStore } from '../../stores/session';
-import { useOnline } from '../../composables/useOnline';
 import AppScreen from '../layout/AppScreen.vue';
-import GosuslugiBadge from '../common/GosuslugiBadge.vue';
+import QueryState from '../common/QueryState.vue';
 
 const session = useSessionStore();
-const online = useOnline();
-// Проверка сессии при запуске ждёт сети (запросы без связи на паузе): объясняем, почему кнопка неактивна.
-const message = computed(() => session.error
-  || (!online.value && (session.status === 'checking' || session.busy) ? 'Нет связи с сервером. Вход продолжится, когда сеть появится.' : ''));
-/**
- * Изображение шлема: src/assets/helmet.(webp|png). Подключается при сборке, только если файл есть,
- * поэтому без него страница не делает лишний запрос (и не получает 404).
- */
-const helmetSrc = Object.values(
-  import.meta.glob<string>('../../assets/helmet.{webp,png}', { eager: true, query: '?url', import: 'default' }),
-)[0];
+
+const SIGNED_OUT = {
+  none: { title: 'Нет доступа', hint: 'Войдите в приложение под своей учётной записью.' },
+  expired: { title: 'Сессия завершена', hint: 'Войдите в приложение заново.' },
+  logout: { title: 'Вы вышли из системы', hint: 'Чтобы продолжить, войдите в приложение заново.' },
+};
+const signedOut = computed(() => (session.status === 'anonymous' ? SIGNED_OUT[session.reason] : null));
 </script>
 
 <template>
-  <AppScreen id="start" class="start-screen" aria-labelledby="welcome-title">
-    <!-- Изображение шлема — src/assets/helmet.webp (из helmet.png прототипа). -->
-    <img v-if="helmetSrc" class="start-screen__helmet" :src="helmetSrc" alt="Золотой пожарный шлем" fetchpriority="high" />
-    <header class="start-screen__brand">
-      <svg aria-hidden="true" class="start-screen__shield"><use href="#shield" /></svg>
+  <AppScreen id="start" class="start-screen" aria-labelledby="start-title">
+    <h1 id="start-title" class="u-visually-hidden">Система-101 Московской области</h1>
+    <div class="start-screen__brand" aria-hidden="true">
+      <svg class="start-screen__shield"><use href="#shield" /></svg>
       <div class="start-screen__brand-copy">
         <div class="start-screen__brand-name">Система-<span class="start-screen__brand-accent">101</span></div>
         <div class="start-screen__region">Московской области</div>
       </div>
-    </header>
-    <div class="start-screen__welcome">
-      <h1 id="welcome-title" tabindex="-1">Добро пожаловать!</h1>
-      <p class="start-screen__intro">Единая система приема и обработки сообщений о происшествиях<br /> в Московской области</p>
-      <!-- Вход — через ЕСИА (stores/session.ts): пароль вводится только на стороне Госуслуг. -->
-      <button
-        class="start-screen__login"
-        type="button"
-        :disabled="session.busy || session.status === 'checking'"
-        :aria-busy="session.busy || session.status === 'checking'"
-        @click="session.login()"
-      >
-        <GosuslugiBadge />
-        <span>{{ session.busy ? 'Вход…' : 'Войти через Госуслуги' }}</span>
-        <span aria-hidden="true" class="start-screen__arrow">→</span>
-      </button>
-      <p class="start-screen__error" role="alert">{{ message }}</p>
+    </div>
+    <div class="start-screen__status">
+      <div v-if="signedOut" class="start-screen__signed-out" role="status">
+        <p class="start-screen__title">{{ signedOut.title }}</p>
+        <p class="start-screen__hint">{{ signedOut.hint }}</p>
+      </div>
+      <QueryState v-else :loading="session.status === 'checking'" :error="session.error" @retry="session.bootstrap()" />
     </div>
   </AppScreen>
 </template>
 
 <style lang="scss" scoped>
 .start-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s4);
   background:
     radial-gradient(ellipse at 104% 0%, var(--rust) 0%, transparent 19%),
     radial-gradient(ellipse at 96% 8%, var(--ember) 0%, transparent 31%),
     radial-gradient(ellipse at 100% 67%, var(--peach) 0%, transparent 30%),
     linear-gradient(115deg, var(--cold), var(--mist) 48%, var(--cold) 73%, var(--peach));
 
-  &__helmet {
-    position: absolute;
-    right: var(--s4);
-    bottom: var(--s3);
-    width: 626px;
-    height: 644px;
-    object-fit: contain;
-  }
-
   &__brand {
-    position: absolute;
-    top: var(--logo-top);
-    left: calc(var(--gutter) - 9px);
     display: flex;
     align-items: center;
     gap: var(--s2);
-    width: fit-content;
   }
 
   &__shield {
@@ -101,62 +82,28 @@ const helmetSrc = Object.values(
     font-size: 23px;
   }
 
-  &__welcome {
-    position: absolute;
-    top: var(--copy-top);
-    left: var(--gutter);
+  // Место под состояние фиксированной высоты: смена «Загрузка…» → сообщение не сдвигает логотип.
+  &__status {
+    display: grid;
+    place-items: center;
+    width: 520px;
+    min-height: 160px;
   }
 
-  &__intro {
-    max-width: 440px;
-    margin-top: var(--s3);
-    color: var(--muted);
+  &__signed-out { text-align: center; }
+
+  &__title {
+    margin: 0;
+    color: var(--ink);
     font-size: 22px;
-    line-height: 1.45;
+    font-weight: 700;
   }
 
-  &__login {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s1);
-    width: 448px;
-    height: 68px;
-    margin-top: var(--s5);
-    padding: 0 var(--s3);
-    border: 0;
-    border-radius: var(--pill);
-    background: var(--orange-action);
-    color: var(--white);
-    font-size: 18px;
-    font-weight: 600;
-    transition: background .18s, transform .18s;
-
-    &:not(:disabled) {
-      @include pressed {
-        background: var(--orange-action-hover);
-        transform: scale(.98);
-      }
-    }
-
-    // Проверка сессии при запуске и переход на Госуслуги.
-    &:disabled { cursor: progress; }
-  }
-
-  &__error {
-    width: 448px;
-    min-height: 24px;
-    margin-top: 12px;
-    color: var(--red-40);
-    font-size: 16px;
+  &__hint {
+    margin: var(--s1) 0 0;
+    color: var(--muted);
+    font-size: 17px;
     line-height: 1.4;
-
-    &:empty { visibility: hidden; }
-  }
-
-  &__arrow {
-    font-size: 26px;
-    font-weight: 400;
   }
 }
 </style>

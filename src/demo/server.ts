@@ -18,16 +18,14 @@ export type DemoScenario = SessionState['mode'];
 /** Сеть: обычная, долгая загрузка или нет связи. */
 export type DemoNetwork = 'normal' | 'slow' | 'offline';
 
-// Демо-сессия живёт только в памяти: каждый запуск начинается со стартового экрана, а «Войти через
-// Госуслуги» сразу пускает в приложение без данных. Ключ прежних версий, где сессия переживала
-// перезагрузку, убираем, чтобы он не путал при отладке.
-try { localStorage.removeItem('system101.demo.session'); } catch { /* без хранилища */ }
+// Демо-сессия: в бою её даёт оболочка APK (cookie сайта), в демо она есть сразу. Панель сценариев
+// может завершить её — тогда запросы отвечают 401, как при истёкшей cookie.
 
 /** Состояние демо-сервера. Меняет его панель сценариев (demo/DemoPanel.vue). */
 export const demoState = reactive({
   scenario: 'incident' as DemoScenario,
   network: 'normal' as DemoNetwork,
-  loggedIn: false,
+  loggedIn: true,
   /** Момент вызова активного выезда. */
   calledAt: Date.now() - ELAPSED_AT_OPEN_S * 1000,
 });
@@ -98,12 +96,6 @@ function notFound(): never { throw new ApiError(404, 'Не найдено'); }
 // ---- Реализация контракта ----
 
 export const demoApi: Api = {
-  auth: {
-    // Вход через ЕСИА в демо не нужен: по кнопке сессия появляется сразу, без логина и пароля.
-    start: () => respond(undefined, () => { demoState.loggedIn = true; restartIncident(); }, { auth: false }),
-    complete: () => respond(undefined, () => undefined, { auth: false }),
-    logout: () => respond(undefined, () => { demoState.loggedIn = false; }, { auth: false }),
-  },
   session: {
     me: signal => respond(signal, () => demoUser),
     state: signal => respond(signal, () => ({

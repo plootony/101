@@ -24,6 +24,17 @@ function pickScenario(id: DemoScenario) {
 }
 
 /**
+ * Сессия. В бою её даёт оболочка APK (cookie сайта). «Истекла» — запросы отвечают 401, приложение
+ * просит оболочку войти заново (в браузере показывает «Сессия завершена»). «Есть» — как будто APK
+ * вошёл снова и заново открыл страницу.
+ */
+function pickSession(active: boolean) {
+  if (active) { demoState.loggedIn = true; location.reload(); return; }
+  demoState.loggedIn = false;
+  void queryClient.invalidateQueries();
+}
+
+/**
  * Сеть. «Нет сети» сообщает приложению то же, что браузер при обрыве (onlineManager → offline): запросы встают
  * на паузу, блоки показывают «Нет связи», карты — схему. Загруженные данные сбрасываются, иначе на экране
  * остались бы старые данные и заглушек было бы не видно — так каждый блок проверяется «с нуля».
@@ -45,6 +56,17 @@ function pickNetwork(id: DemoNetwork) {
         <label v-for="s in scenarios" :key="s.id" class="demo-panel__option">
           <input type="radio" name="demo-scenario" :value="s.id" :checked="demoState.scenario === s.id" :data-scenario="s.id" @change="pickScenario(s.id)" />
           {{ s.label }}
+        </label>
+      </fieldset>
+      <fieldset class="demo-panel__group">
+        <legend class="demo-panel__legend">Сессия (cookie от APK)</legend>
+        <label class="demo-panel__option">
+          <input type="radio" name="demo-session" :checked="demoState.loggedIn" data-session="active" @change="pickSession(true)" />
+          Есть
+        </label>
+        <label class="demo-panel__option">
+          <input type="radio" name="demo-session" :checked="!demoState.loggedIn" data-session="expired" @change="pickSession(false)" />
+          Истекла (ответ 401)
         </label>
       </fieldset>
       <fieldset class="demo-panel__group">

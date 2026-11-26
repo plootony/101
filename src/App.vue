@@ -26,7 +26,7 @@ onMounted(() => {
   document.addEventListener('keydown', onKeydown);
   // Системная «Назад» из нативной оболочки WebView (см. docs/WEBVIEW.md).
   exposeHostBridge({ back: () => app.back() });
-  // Восстановить сессию или завершить вход, если вернулись из ЕСИА.
+  // Проверить сессию: cookie сайта ставит оболочка APK при входе.
   void session.bootstrap();
 });
 onBeforeUnmount(() => {
