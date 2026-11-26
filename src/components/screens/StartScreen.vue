@@ -22,7 +22,7 @@ const helmetSrc = Object.values(
 <template>
   <AppScreen id="start" class="start-screen" aria-labelledby="welcome-title">
     <!-- Изображение шлема — src/assets/helmet.webp (из helmet.png прототипа). -->
-    <img v-if="helmetSrc" class="start-screen__helmet" :src="helmetSrc" alt="Золотой пожарный шлем" />
+    <img v-if="helmetSrc" class="start-screen__helmet" :src="helmetSrc" alt="Золотой пожарный шлем" fetchpriority="high" />
     <header class="start-screen__brand">
       <svg aria-hidden="true" class="start-screen__shield"><use href="#shield" /></svg>
       <div class="start-screen__brand-copy">

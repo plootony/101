@@ -1,5 +1,5 @@
 import { fileURLToPath, URL } from 'node:url';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
 const DATA_SOURCES = ['api', 'demo'] as const;
@@ -22,11 +22,32 @@ function resolveDataSource(command: 'serve' | 'build', mode: string): (typeof DA
   return raw as (typeof DATA_SOURCES)[number];
 }
 
+/**
+ * Шлем стартового экрана — самый крупный элемент первого экрана (LCP). Картинку выводит Vue, поэтому без подсказки
+ * браузер узнаёт о ней только после загрузки и выполнения скриптов. Ссылка preload в index.html запускает загрузку
+ * сразу, вместе со скриптами. Имя файла с хешем известно только после сборки, поэтому ссылку вставляет плагин;
+ * если картинки нет (src/assets/helmet.*), ссылки тоже нет.
+ */
+function preloadStartImage(): Plugin {
+  return {
+    name: 'sistema-101:preload-start-image',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        const file = Object.keys(ctx.bundle ?? {}).find(name => /(^|\/)helmet-[\w-]+\.(webp|png)$/.test(name));
+        if (!file) return [];
+        return [{ tag: 'link', attrs: { rel: 'preload', as: 'image', href: `./${file}`, fetchpriority: 'high' }, injectTo: 'head' }];
+      },
+    },
+  };
+}
+
 export default defineConfig(({ command, mode }) => {
   // Переменные из process.env важнее .env-файлов: так итоговое значение видит import.meta.env.
   process.env.VITE_DATA_SOURCE = resolveDataSource(command, mode);
   return {
-    plugins: [vue()],
+    plugins: [vue(), preloadStartImage()],
     base: './',
     resolve: {
       alias: {

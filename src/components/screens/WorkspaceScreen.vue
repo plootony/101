@@ -3,7 +3,6 @@
 import { computed, watch } from 'vue';
 import { useAppStore } from '../../stores/app';
 import { useSessionState } from '../../queries/session';
-import { useOverlay } from '../../composables/useOverlay';
 import AppScreen from '../layout/AppScreen.vue';
 import WorkspaceHeader from '../header/WorkspaceHeader.vue';
 import MissionDashboard from '../mission/MissionDashboard.vue';
@@ -16,9 +15,8 @@ import WaterRegistry from '../water/WaterRegistry.vue';
 const app = useAppStore();
 const isWater = computed(() => app.tab === 'water');
 const hasSession = computed(() => app.sessionKey > 0);
-// Журнал выезда открыт поверх карточки: «Назад» возвращает на карточку.
+// Журнал выезда — вложенная страница карточки, отдельная запись истории: «Назад» возвращает на карточку.
 const logOpen = computed(() => app.missionLogOpen);
-useOverlay(logOpen, () => { app.missionLogOpen = false; });
 /** Что показано в области: вкладка или журнал выезда (для модификаторов отступов). */
 const view = computed(() => (logOpen.value ? 'missionlog' : app.tab));
 

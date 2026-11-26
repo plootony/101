@@ -21,7 +21,7 @@ function onKeydown(event: KeyboardEvent) {
 
 onMounted(() => {
   app.syncFromHash();
-  window.addEventListener('popstate', app.syncFromHash);
+  window.addEventListener('popstate', app.onPopState);
   window.addEventListener('hashchange', app.syncFromHash);
   document.addEventListener('keydown', onKeydown);
   // Системная «Назад» из нативной оболочки WebView (см. docs/WEBVIEW.md).
@@ -30,7 +30,7 @@ onMounted(() => {
   void session.bootstrap();
 });
 onBeforeUnmount(() => {
-  window.removeEventListener('popstate', app.syncFromHash);
+  window.removeEventListener('popstate', app.onPopState);
   window.removeEventListener('hashchange', app.syncFromHash);
   document.removeEventListener('keydown', onKeydown);
 });

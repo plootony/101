@@ -30,6 +30,12 @@ function onMenuKey(event: KeyboardEvent) {
 
 function run(action: () => void) { close(); action(); }
 
+/**
+ * Полная перезагрузка страницы — запасной выход, если интерфейс перестал отвечать. Сессия сохраняется:
+ * после загрузки она восстанавливается как при запуске (session.bootstrap), открывается первая вкладка режима.
+ */
+function reload() { location.reload(); }
+
 </script>
 
 <template>
@@ -39,6 +45,7 @@ function run(action: () => void) { close(); action(); }
       <svg class="account-menu__settings-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10.2 2.7h3.6l.55 2.36a7.3 7.3 0 0 1 1.74.72l2.06-1.28 2.54 2.54-1.28 2.06c.32.55.56 1.13.72 1.74l2.36.55v3.6l-2.36.55a7.3 7.3 0 0 1-.72 1.74l1.28 2.06-2.54 2.54-2.06-1.28c-.55.32-1.13.56-1.74.72l-.55 2.36h-3.6l-.55-2.36a7.3 7.3 0 0 1-1.74-.72L5.87 22l-2.54-2.54 1.28-2.06a7.3 7.3 0 0 1-.72-1.74l-2.36-.55v-3.6l2.36-.55c.16-.61.4-1.19.72-1.74L3.33 7.16l2.54-2.54 2.06 1.28c.55-.32 1.13-.56 1.74-.72z" transform="translate(0 -1) scale(.97)" /><circle cx="12" cy="12" r="3.1" /></svg>
     </button>
     <div v-show="open" id="account-popover" ref="menu" class="account-menu__popover" role="menu" aria-label="Меню пользователя" @keydown="onMenuKey">
+      <button class="account-menu__item" role="menuitem" type="button" @click="run(reload)">Перезагрузить приложение</button>
       <button class="account-menu__item account-menu__item--danger" role="menuitem" type="button" @click="run(session.logout)">Выйти</button>
     </div>
   </div>

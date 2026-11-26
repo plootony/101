@@ -9,6 +9,10 @@ import { installAppErrorHandler, installWindowErrorHandlers, showFatalError } fr
 
 installWindowErrorHandlers();
 
+// Все начертания Inter — сразу при запуске. Иначе браузер запрашивает начертание, только когда на экране появится
+// текст этой толщины: на медленной сети данные успевают отрисоваться запасным шрифтом и перерисовываются позже.
+void Promise.all([400, 500, 600, 700, 800].map(w => document.fonts.load(`${w} 16px Inter`, 'Аa'))).catch(() => {});
+
 const root = document.getElementById('app')!;
 try {
   await initApi();

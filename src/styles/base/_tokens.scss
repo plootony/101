@@ -183,6 +183,6 @@
   // Фокус клавиатурной навигации.
   --color-focus: var(--blue);
 
-  // Шрифт.
-  --font-base: Inter, system-ui, sans-serif;
+  // Шрифт. «Inter Fallback» — системный шрифт с метриками Inter на время загрузки (base/_fonts.scss).
+  --font-base: Inter, 'Inter Fallback', 'Inter Fallback Arial', system-ui, sans-serif;
 }

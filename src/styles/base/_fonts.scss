@@ -3,6 +3,8 @@
 // Файлы берутся из пакета @fontsource/inter. Символы вне наборов (стрелки ←→, ✓, ●) Inter не содержит —
 // их, как и раньше, рисует системный шрифт.
 
+@use 'sass:map';
+
 $weights: 400, 500, 600, 700, 800;
 $subsets: (
   'cyrillic': 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116',
@@ -21,3 +23,29 @@ $subsets: (
     }
   }
 }
+
+// Запасной шрифт на время загрузки Inter: системный Roboto (Android) или Arial, подогнанный под метрики Inter —
+// ширину текста и высоту строки. Когда Inter догрузится (font-display: swap), строки не меняют размер и текст
+// не «прыгает». Поправки измерены по кириллическим и латинским строкам интерфейса. Диапазон символов — как у
+// Inter: стрелки, ✓ и ● по-прежнему рисует system-ui без поправок.
+$fallback-range: #{map.get($subsets, 'cyrillic')},#{map.get($subsets, 'latin')};
+
+@mixin fallback-face($family, $weight, $src, $size, $ascent, $descent) {
+  @font-face {
+    font-family: $family;
+    font-style: normal;
+    font-weight: $weight;
+    src: $src;
+    size-adjust: $size;
+    ascent-override: $ascent;
+    descent-override: $descent;
+    line-gap-override: 0%;
+    unicode-range: $fallback-range;
+  }
+}
+
+// Обычное начертание отвечает за 400–500, жирное — за 600–800 (как у Inter в интерфейсе).
+@include fallback-face('Inter Fallback', 100 549, (local('Roboto'), local('Roboto-Regular')), 104.75%, 92.49%, 23.03%);
+@include fallback-face('Inter Fallback', 550 900, (local('Roboto Bold'), local('Roboto-Bold'), local('Roboto')), 106.75%, 90.75%, 22.6%);
+@include fallback-face('Inter Fallback Arial', 100 549, (local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans')), 105.78%, 91.59%, 22.8%);
+@include fallback-face('Inter Fallback Arial', 550 900, (local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold')), 102.36%, 94.65%, 23.56%);
