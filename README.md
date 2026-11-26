@@ -63,7 +63,7 @@ yarn lint:styles # стили: цвета только через токены (
 | `src/stores/` | `app.ts` — экран, режим, вкладка, стек слоёв для «Назад»; `session.ts` — вход через ЕСИА, пользователь, выход; `missionMap.ts` — общее состояние карт выезда (радиус, выбранный водоисточник) |
 | `src/config/map.ts` | Тайлы OpenStreetMap, масштабы и радиусы карт |
 | `src/components/map/` | `MapView` → `OsmMap` (Leaflet + OpenStreetMap); `LocationMap` для карточки объекта; запасная схема `OfflineScheme` |
-| `src/services/` | Ссылка на маршрут в 2ГИС (`navigator.ts`), глобальная обработка ошибок и экран фатальной ошибки (`errors.ts`), мост с оболочкой WebView (`hostBridge.ts`) |
+| `src/services/` | Маршрут до точки через навигатор по выбору пользователя (`navigator.ts`), глобальная обработка ошибок и экран фатальной ошибки (`errors.ts`), мост с оболочкой WebView (`hostBridge.ts`) |
 | `src/composables/` | Переиспользуемая логика: стек «Назад» (`useOverlay`), признак сети (`useOnline`), вкладки, таймер, поиск с задержкой, подгрузка страниц, масштаб холста |
 | `src/utils/` | Форматирование (время по Москве, битая дата → «–»), расстояния (`geo.ts`), подсветка совпадений |
 | `src/styles/` | Глобальный слой SCSS: `base/` — шрифты, токены, сброс, типографика, утилиты, reduced-motion, экран фатальной ошибки; `abstracts/` — примеси (в т.ч. `touch-target`) и общий вид реестров; `libs/` — правки Leaflet. Стили компонентов — внутри `.vue` (scoped, БЭМ), см. [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md) |

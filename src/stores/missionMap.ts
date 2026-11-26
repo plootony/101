@@ -8,7 +8,7 @@ import { distanceM } from '../utils/geo';
 /**
  * Общее состояние мини-карты и расширенной карты боевого выезда: радиус, выбранный водоисточник,
  * открыт ли диалог. Место ЧС и водоисточники — из запросов выезда.
- * Маршрут строит 2ГИС (services/navigator.ts), в приложении его нет.
+ * Маршрут строит навигатор по выбору пользователя (services/navigator.ts), в приложении его нет.
  */
 export const useMissionMapStore = defineStore('missionMap', () => {
   const incident = useActiveIncident();

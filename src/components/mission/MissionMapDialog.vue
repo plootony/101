@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Расширенная карта водоисточников: масштаб, радиус доступности, карточка гидранта, легенда.
-// Кнопки маршрута открывают 2ГИС (services/navigator.ts).
+// Кнопки маршрута открывают навигатор по выбору пользователя (services/navigator.ts).
 import { computed, nextTick, ref, watch } from 'vue';
 import { useMissionMapStore } from '../../stores/missionMap';
 import { MISSION_MAX_ZOOM, MISSION_MIN_ZOOM, MISSION_RADII } from '../../config/map';
@@ -31,7 +31,7 @@ const hydrantOpen = computed(() => isOpen.value && state.active !== null);
 useOverlay(hydrantOpen, () => { state.activeId = null; }, { backOnly: true });
 function closeHydrant() { state.activeId = null; closeBtn.value?.focus({ preventScroll: true }); }
 
-// Маршрут строит 2ГИС от текущего местоположения устройства.
+// Маршрут строит навигатор от текущего местоположения устройства.
 function routeToIncident() { if (state.incidentAt) openRoute(state.incidentAt); }
 function routeToWater() { if (state.active) openRoute([state.active.lat, state.active.lng]); }
 

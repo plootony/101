@@ -32,7 +32,7 @@
 | Не включать затемнение страниц (`setAlgorithmicDarkeningAllowed(true)`, `forceDark`) | Тёмной темы нет: затемнение перекрасит цвета и сломает контраст. Страница сама запрещает его (`color-scheme: only light`), но лучше не включать |
 | Обработчик `onRenderProcessGone` | **Обязательно.** Если Android выгрузит движок страницы (обычно из-за нехватки памяти), без обработчика падает всё приложение (пример ниже) |
 | Открытие `tel:`-ссылок в номеронабирателе | «Позвонить заявителю» (раздел 5, «Звонки») |
-| Открытие ссылок `dgis://` в приложении 2ГИС | «Построить маршрут…» (раздел 5, «Маршруты: 2ГИС») |
+| Перехват `/_native/route?lat=…&lon=…` и выбор навигатора | «Построить маршрут…» (раздел 5, «Маршруты») |
 
 ## 4. Экран
 
@@ -118,9 +118,9 @@ class MainActivity : AppCompatActivity() {
       // откроется вместо приложения, а «Назад» на ней свернёт приложение.
       override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
         val url = request.url
+        if (url.path == "/_native/route") { openRoute(url); return true } // раздел «Маршруты»
         return when (url.scheme) {
           "tel" -> { openDialer(url); true } // раздел «Звонки»
-          "dgis" -> { open2gis(url); true }  // раздел «Маршруты: 2ГИС»
           "http", "https" -> if (isInAppHost(url.host)) false else { openExternal(url); true }
           else -> true // прочие схемы WebView не откроет — остаёмся на странице
         }
@@ -150,29 +150,35 @@ class MainActivity : AppCompatActivity() {
 - у этой Activity — `android:screenOrientation="sensorLandscape"`, `android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"` (чтобы WebView не пересоздавался при повороте на 180°) и `android:windowSoftInputMode="adjustPan"`;
 - разрешения `android.permission.INTERNET` и `android.permission.ACCESS_NETWORK_STATE`.
 
-### Маршруты: 2ГИС
+### Маршруты: выбор навигатора
 
-Маршрут приложение не строит. Кнопки «Построить маршрут до происшествия», «Маршрут до водоисточника» и «Построить маршрут до водоисточника» переходят по ссылке
+Маршрут приложение не строит и навигатор не выбирает. Кнопки «Построить маршрут до происшествия», «Маршрут до водоисточника» и «Построить маршрут до водоисточника» переходят по адресу
 
 ```
-dgis://2gis.ru/routeSearch/rsType/car/to/<долгота>,<широта>
+/_native/route?lat=<широта>&lon=<долгота>
 ```
 
-Это формат 2ГИС ([документация](https://help.2gis.com/question/developers-launching-2gis-navigation-using-deeplink)): маршрут на машине до точки, без начальной точки 2ГИС ведёт от текущего местоположения. WebView схему `dgis://` не открывает, поэтому оболочка перехватывает её в `shouldOverrideUrlLoading`, как `tel:`, и открывает 2ГИС через `Intent.ACTION_VIEW`. Если 2ГИС не установлен, оболочка открывает его страницу в магазине приложений.
+Путь относительный: в APK на Capacitor он ведёт на хост страницы, в сборке из ресурсов APK — на `appassets.androidplatform.net`. Оболочка перехватывает такой переход в `shouldOverrideUrlLoading` (по пути, раньше проверки хоста), возвращает `true` и показывает пользователю выбор навигатора: Яндекс Навигатор, 2ГИС, Яндекс Карты и т. п. Маршрут строится от текущего местоположения устройства, начальную точку приложение не передаёт. Если не перехватить, WebView уйдёт со страницы приложения на несуществующий адрес.
+
+В обычном браузере (не в оболочке) перехватывать некому, поэтому приложение открывает маршрут в Яндекс Картах в новой вкладке (`src/services/navigator.ts`). Оболочку приложение узнаёт по `window.Capacitor.isNativePlatform()` или по хосту `appassets.androidplatform.net`.
 
 ```kotlin
 // вызывается из shouldOverrideUrlLoading (пример выше)
-private fun open2gis(url: Uri) {
+private fun openRoute(url: Uri) {
+  val lat = url.getQueryParameter("lat") ?: return
+  val lon = url.getQueryParameter("lon") ?: return
+  // geo: понимают все навигаторы; Android сам покажет выбор приложения.
+  val intent = Intent(Intent.ACTION_VIEW, Uri.parse("geo:$lat,$lon?q=$lat,$lon"))
   try {
-    startActivity(Intent(Intent.ACTION_VIEW, url))
+    startActivity(Intent.createChooser(intent, "Построить маршрут"))
   } catch (e: ActivityNotFoundException) {
-    // 2ГИС не установлен — страница приложения в магазине.
-    openExternal(Uri.parse("market://details?id=ru.dublgis.dgismobile"))
+    // Навигаторов нет — веб-карты в браузере.
+    openExternal(Uri.parse("https://yandex.ru/maps/?rtext=~$lat,$lon&rtt=auto"))
   }
 }
 ```
 
-На Android 11+ для проверки наличия 2ГИС через `resolveActivity` нужен `<queries>` с `<package android:name="ru.dublgis.dgismobile" />`; с `try/catch`, как выше, он не обязателен.
+Если нужен сразу маршрут, а не точка на карте, оболочка может собрать свой список с deeplink каждого навигатора (например, `yandexnavi://build_route_on_map?lat_to=…&lon_to=…`, `dgis://2gis.ru/routeSearch/rsType/car/to/<долгота>,<широта>`). На Android 11+ для проверки установленных навигаторов нужен `<queries>` с их пакетами или с `<intent>` для схемы `geo`.
 
 ### Звонки: `tel:`-ссылки
 

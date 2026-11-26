@@ -40,7 +40,7 @@ function closeInfo() {
 }
 useOverlay(infoOpen, closeInfo);
 
-/** Маршрут до выбранного объекта строит 2ГИС от текущего местоположения устройства. */
+/** Маршрут до выбранного объекта строит навигатор по выбору пользователя, от текущего местоположения. */
 function onBuildRoute() {
   if (active.value) openRoute([active.value.lat, active.value.lng]);
 }

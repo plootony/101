@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Мини-карта водоисточников на карточке выезда. Кнопка «Развернуть» открывает MissionMapDialog.
-// «Построить маршрут до происшествия» открывает маршрут в 2ГИС (services/navigator.ts).
+// «Построить маршрут до происшествия» открывает навигатор по выбору пользователя (services/navigator.ts).
 import { ref } from 'vue';
 import { useMissionMapStore } from '../../stores/missionMap';
 import { MISSION_MAX_ZOOM, MISSION_MIN_ZOOM } from '../../config/map';
