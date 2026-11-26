@@ -25,6 +25,28 @@ declare global {
   }
 }
 
+/** Нужная часть плагина App из Capacitor (`@capacitor/app`). */
+interface CapacitorAppPlugin {
+  addListener(event: 'backButton', listener: () => void): Promise<unknown>;
+  minimizeApp(): Promise<void>;
+}
+interface CapacitorGlobal {
+  isPluginAvailable?(name: string): boolean;
+  Plugins?: { App?: CapacitorAppPlugin };
+}
+
+/**
+ * Оболочка на Capacitor: «Назад» приходит событием `backButton` плагина App, если он есть в APK.
+ * Подписка отключает поведение Capacitor по умолчанию (закрыть активность), поэтому сами решаем:
+ * приложение обработало «Назад» — остаёмся, нет — сворачиваем.
+ */
+function listenCapacitorBack(back: () => boolean) {
+  const cap = (window as Window & { Capacitor?: CapacitorGlobal }).Capacitor;
+  const app = cap?.isPluginAvailable?.('App') ? cap.Plugins?.App : undefined;
+  if (!app) return;
+  void app.addListener('backButton', () => { if (!back()) void app.minimizeApp(); });
+}
+
 /** Публикует мост в window.System101 и сообщает оболочке событием `system101:ready`. */
 export function exposeHostBridge(handlers: { back: () => boolean }) {
   const bridge: System101Bridge = Object.freeze({
@@ -32,5 +54,6 @@ export function exposeHostBridge(handlers: { back: () => boolean }) {
     back: () => handlers.back(),
   });
   window.System101 = bridge;
+  listenCapacitorBack(handlers.back);
   window.dispatchEvent(new CustomEvent('system101:ready', { detail: { version: HOST_BRIDGE_VERSION } }));
 }
